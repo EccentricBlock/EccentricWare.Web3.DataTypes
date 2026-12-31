@@ -1,10 +1,10 @@
-# EccentricWare.Web3.DataTypes 2.1.0: API context
+# EccentricWare.Web3.DataTypes 2.1.1: API context
 
 Public API of the package: immutable EVM and Solana value types, strict RLP and ABI codecs, EVM transaction adapters, `System.Text.Json` and EF Core converters, and utilities. .NET 10; depends on `Microsoft.EntityFrameworkCore`. NuGet id `EccentricWare.Web3.DataTypes`.
 
 This file says what exists. It has no usage examples: each section links to the guide to read before writing code with it.
 
-- Signatures were generated from the assembly built from tag `v2.1.0`, with `public` omitted. Members a type only inherits are not listed.
+- Signatures were generated from the assembly built from tag `v2.1.0` and edited by hand since (2.1.1 changes no public signature), with `public` omitted. Members a type only inherits are not listed.
 - Load only what you need: a `##` section, or for value types `Shared members` plus one `###` block. The adapters also use types from `RLP` and `ABI codec`.
 - Codecs and adapters check structure; authorisation and policy are the caller's.
 - The package has no RPC client, key handling, signing or signature verification.
@@ -63,7 +63,7 @@ Immutable EVM (20-byte) or Solana (32-byte) address tagged with its family.
 - Parsers trim no whitespace; only the `ReadOnlySpan<byte>` (UTF-8) overloads strip one pair of surrounding double quotes.
 - `ToString()` gives lowercase `0x` hex for EVM and Base58 for Solana.
 - EVM formats: empty or `0x`, `0X`, `x`, `X`, `c`/`C` (EIP-55); `0X` and `X` uppercase the digits only, `c` and `C` are identical, and Solana ignores the format.
-- Unknown EVM format: `ToString` and `string.Format` throw `FormatException`, but `TryFormat` returns false, so string interpolation grows its buffer past 1 GB and effectively hangs or throws `OutOfMemoryException`.
+- An unknown EVM format throws `FormatException` from `ToString`, `TryFormat` and interpolation (before 2.1.1 `TryFormat` returned false).
 
 Shared members: all.
 
