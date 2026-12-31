@@ -785,12 +785,13 @@ public static class ByteUtils
 
 
     /// <summary>
-    /// Tries to parse 1..16 hexadecimal characters into a 64-bit unsigned integer.
-    /// The input must contain only hex digits (0-9, a-f, A-F) and must be between 1 and 16 characters long.
+    /// Parses 1..16 hexadecimal characters (0-9, a-f, A-F; no 0x prefix) into a 64-bit unsigned integer.
     /// </summary>
-    /// <param name="hexDigits">The hexadecimal digits span (no 0x prefix).</param>
-    /// <param name="value">The parsed 64-bit value if successful; otherwise 0.</param>
-    /// <returns>True if parsing succeeded; otherwise false.</returns>
+    /// <param name="hexDigits">The hexadecimal digits span.</param>
+    /// <returns>
+    /// The value, or <see cref="ulong.MaxValue"/> for invalid input. That is also what sixteen <c>f</c> digits give, so use
+    /// <see cref="TryParseHexUInt64CharsVariable"/> when the two must be told apart.
+    /// </returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static ulong ParseHexUInt64CharsVariable(ReadOnlySpan<char> hexDigits)
     {

@@ -72,20 +72,30 @@ public sealed class AddressFormattingTests
     [DataRow(" x")]
     [DataRow("x ")]
     [DataRow("\0")]
-    public void EvmFormat_Unknown_ThrowsFormatException_AndTryFormatFailsWithoutWriting(string format)
+    public void EvmFormat_Unknown_ThrowsFormatException_FromEveryEntryPoint_WithoutWriting(string format)
     {
         FormatException ex = Assert.ThrowsExactly<FormatException>(() => s_evm.ToString(format, CultureInfo.InvariantCulture));
         StringAssert.Contains(ex.Message, "Unknown format: \"" + format + "\"");
 
+        // TryFormat returning false means "destination too small", so a bad format must throw: interpolation and
+        // string.Format retry a false with ever larger buffers until memory runs out.
         char[] chars = Filled(64, '#');
-        Assert.IsFalse(s_evm.TryFormat(chars, out int charsWritten, format));
-        Assert.AreEqual(0, charsWritten);
+        Assert.ThrowsExactly<FormatException>(() => s_evm.TryFormat(chars, out _, format));
+        Assert.ThrowsExactly<FormatException>(() => s_evm.TryFormat(Span<char>.Empty, out _, format));
         Assert.IsTrue(chars.All(c => c == '#'), "chars were written");
 
         byte[] utf8 = Filled(64, (byte)0xCC);
-        Assert.IsFalse(s_evm.TryFormat(utf8, out int bytesWritten, format));
-        Assert.AreEqual(0, bytesWritten);
+        Assert.ThrowsExactly<FormatException>(() => s_evm.TryFormat(utf8, out _, format));
+        Assert.ThrowsExactly<FormatException>(() => s_evm.TryFormat(Span<byte>.Empty, out _, format));
         Assert.IsTrue(utf8.All(b => b == 0xCC), "bytes were written");
+    }
+
+    [TestMethod]
+    public void EvmFormat_Unknown_InInterpolationAndStringFormat_ThrowsFormatException_InsteadOfGrowingTheBuffer()
+    {
+        Assert.ThrowsExactly<FormatException>(() => $"{s_evm:zz}");
+        Assert.ThrowsExactly<FormatException>(() => string.Format(CultureInfo.InvariantCulture, "{0:zz}", s_evm));
+        Assert.ThrowsExactly<FormatException>(() => new System.Text.StringBuilder().AppendFormat(CultureInfo.InvariantCulture, "{0:zz}", s_evm));
     }
 
     // ----------------- Solana ignores the format -----------------

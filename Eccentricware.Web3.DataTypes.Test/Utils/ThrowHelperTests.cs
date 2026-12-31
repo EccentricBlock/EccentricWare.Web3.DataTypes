@@ -51,6 +51,8 @@ public sealed class ThrowHelperTests
             "RLPChildEnumerator.Current is only valid after MoveNext() returned true and before the next MoveNext() returns false."),
         (nameof(ThrowHelper.ThrowInvalidOperationExceptionRlpDocumentModified), [], typeof(InvalidOperationException), null,
             "The RLP document no longer matches what was validated: its bytes were modified after TryDecodeComplete."),
+        (nameof(ThrowHelper.ThrowOutOfMemoryStringTooLong), [], typeof(OutOfMemoryException), null,
+            "The hex text is longer than the longest possible string."),
     ];
 
     // Helpers verified by dedicated tests below instead of a Contracts row.

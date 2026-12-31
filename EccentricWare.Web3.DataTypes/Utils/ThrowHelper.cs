@@ -86,6 +86,16 @@ internal static class ThrowHelper
         => throw new FormatException($"Unknown format: \"{format.ToString()}\"");
 
     /// <summary>
+    /// Throws an <see cref="OutOfMemoryException"/> because a text form is longer than any .NET string.
+    /// </summary>
+    [DoesNotReturn]
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    public static void ThrowOutOfMemoryStringTooLong()
+#pragma warning disable CA2201 // Deliberate: the same type the runtime raises on x64, so callers see one exception on every platform.
+        => throw new OutOfMemoryException("The hex text is longer than the longest possible string.");
+#pragma warning restore CA2201
+
+    /// <summary>
     /// Throws a <see cref="JsonException"/> because a string token exceeds the size the converters will buffer.
     /// </summary>
     [DoesNotReturn]

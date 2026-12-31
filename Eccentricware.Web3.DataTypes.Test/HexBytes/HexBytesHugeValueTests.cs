@@ -21,13 +21,17 @@ public sealed class HexBytesHugeValueTests
     private static HexBytes? s_gib;
     private static HexBytes? s_gibMinusOne;
 
-    private static HexBytes Huge(int length)
+    private static void SkipUnlessThereIsFreeMemory()
     {
         // Physical memory in use right now, system-wide, against what the GC may use: skip rather than push a busy machine into swap.
         GCMemoryInfo info = GC.GetGCMemoryInfo();
         if (info.TotalAvailableMemoryBytes - info.MemoryLoadBytes < 3L * GiB)
             Assert.Inconclusive("Needs about 3 GiB of free memory for a 1 GiB array.");
+    }
 
+    private static HexBytes Huge(int length)
+    {
+        SkipUnlessThereIsFreeMemory();
         return length == GiB
             ? s_gib ??= HexBytes.FromArrayUnsafe(new byte[GiB])
             : s_gibMinusOne ??= HexBytes.FromArrayUnsafe(new byte[GiB - 1]);
@@ -96,14 +100,28 @@ public sealed class HexBytesHugeValueTests
     [TestMethod]
     [DataRow(GiB)]
     [DataRow(GiB - 1)]
-    public void ToString_FailsWithTheRuntimesOutOfMemory_NotAWrappedLength(int length)
+    public void ToString_ThrowsOutOfMemory_NotAWrappedLengthOrAPlatformError(int length)
     {
-        // No .NET string can hold 2^31 characters; the runtime's own error is the honest answer (the length used to wrap to an
-        // ArgumentOutOfRangeException from string.Create).
+        // No .NET string can hold 2^31 characters. The length used to wrap to an ArgumentOutOfRangeException, and left to the
+        // runtime the error is OutOfMemoryException on x64 but OverflowException on arm64.
         HexBytes value = Huge(length);
 
         Assert.ThrowsExactly<OutOfMemoryException>(() => value.ToString());
         Assert.ThrowsExactly<OutOfMemoryException>(() => value.ToString("x", null));
+    }
+
+    [TestMethod]
+    public void ToString_JustPastTheLongestString_ThrowsOutOfMemory()
+    {
+        // 0x3FFFFFDF is the longest .NET string. These values need one or two characters more, far below int.MaxValue.
+        SkipUnlessThereIsFreeMemory();
+        const int maxStringLength = 0x3FFFFFDF;
+        var withPrefix = HexBytes.FromArrayUnsafe(new byte[(maxStringLength - 2) / 2 + 1]);
+        var withoutPrefix = HexBytes.FromArrayUnsafe(new byte[maxStringLength / 2 + 1]);
+
+        Assert.ThrowsExactly<OutOfMemoryException>(() => withPrefix.ToString());
+        Assert.ThrowsExactly<OutOfMemoryException>(() => withPrefix.ToString("0X", null));
+        Assert.ThrowsExactly<OutOfMemoryException>(() => withoutPrefix.ToString("x", null));
     }
 
     [TestMethod]
