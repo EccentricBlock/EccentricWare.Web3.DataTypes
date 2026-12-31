@@ -81,8 +81,8 @@ var unsafeZeroCopy = HexBytes.FromArrayUnsafe(bytes);
 ### EVM helpers
 
 ```csharp
-var selector = hb.GetFunctionSelector();
-var calldata = hb.GetCalldataParams();
+bool hasSelector = hb.TryGetFunctionSelector(out var selector);
+var calldata = hb.GetCalldataParamsSpan();
 var padded = hb.PadToWord(); // 32-byte EVM word
 ```
 

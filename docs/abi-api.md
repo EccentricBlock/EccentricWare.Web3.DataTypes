@@ -245,7 +245,7 @@ They are extension methods on purpose: an instance overload `TryGetAddress(path,
 | `InvalidOffset` | pointer not 32-byte aligned, wider than 31 bits, beyond the document, or inside its own head |
 | `NonCanonicalLayout` | plausible pointer that is not the next canonical tail (gap, overlap, alias, reversal); trailing data |
 | `InvalidPadding` | a padding byte that must be zero is not |
-| `InvalidScalar` | bad sign extension, `bool` other than 0 or 1, address or function high bytes, value above the declared width |
+| `InvalidScalar` | bad sign extension, `bool` other than 0 or 1, address high bytes, value above the declared width |
 | `ValueOutOfRange` | a canonical value or a writer input does not fit the requested width |
 | `InvalidUtf8` | strict text validation failed |
 | `SourceOverlapsDestination` | writer source overlaps the destination |
