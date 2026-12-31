@@ -37,11 +37,10 @@ It has no RPC client, key handling, signing or signature verification. Its only 
 | `docs/` | Guides, specifications and the API context document. |
 | `.github/workflows/` | `ci.yml` (tests) and `publish.yml` (NuGet release). |
 | `Directory.Build.props` | Warnings are errors; holds the overflow-checking switch. |
-| `global.json` | Pins the .NET 10 SDK. Without it, CI runners build with whichever newer SDK is preinstalled. |
 
 ## Commands
 
-Run from the repository root with the .NET 10 SDK (`global.json` selects it).
+Run from the repository root with the .NET 10 SDK.
 
 | Task | Command |
 | --- | --- |
@@ -61,7 +60,9 @@ RLP_EXPECT_CHECKED_BUILD=1 dotnet test Eccentricware.Web3.DataTypes.Test -c Rele
 
 **Rebuild afterwards** with `dotnet build EccentricWare.Web3.DataTypes.slnx -c Release --no-incremental`. Otherwise the checked binaries stay in `bin/`, and many non-RLP, non-ABI tests fail for no real reason.
 
-CI runs on Linux (x64 and arm64), Windows (x64) and macOS (arm64). Behaviour can differ by platform, so a local pass on x64 is not proof.
+CI runs on Linux (x64 and arm64), Windows (x64) and macOS (arm64). Behaviour can differ by platform, so a local pass on x64 is not proof. There is no `global.json`, so runners build with the newest SDK they have preinstalled, not only the 10.0.x the workflows install.
+
+On Linux arm64, `dotnet test` with a recent SDK can exit 1 after every test passes ("test session artifacts were not saved", [microsoft/vstest#16657](https://github.com/microsoft/vstest/issues/16657)). `ci.yml` sets `VSTEST_DISABLE_ARTIFACTS_DIRECTORY_VERIFICATION=1` on that runner until the fixed SDK ships.
 
 ## Invariants
 

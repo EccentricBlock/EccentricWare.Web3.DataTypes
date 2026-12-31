@@ -1822,7 +1822,7 @@ Guide: [EIP-7702](abi-integration.md#eip-7702-transactions)
 - `sender` is taken on trust and is not checked against the transaction signature.
 
 ```csharp
-static bool TryProcess<THost>(scoped in EvmTransactionView transaction, Address sender, ref THost host, Span<EvmAuthorization> destination, out int written, out EvmAuthorizationStatus status) where THost : IEvmAuthorizationHost, allows ref struct  // Writes one entry per tuple; `written` is 0 on failure. Processing failures clear the first `AuthorizationCount` entries; `InvalidArgument` and `DestinationTooSmall` leave `destination` untouched.
+static bool TryProcess<THost>(scoped in EvmTransactionView transaction, Address sender, ref THost host, Span<EvmAuthorization> destination, out int written, out EvmAuthorizationStatus status) where THost : IEvmAuthorizationHost, allows ref struct  // Writes one entry per tuple; `written` is 0 on failure. Refusals before processing (invalid view, non-EVM sender, destination too small) leave `destination` untouched; failures during processing, including `InvalidArgument` for envelope bytes changed since reading, clear its first `AuthorizationCount` entries.
 ```
 
 ### EvmTransactionType
