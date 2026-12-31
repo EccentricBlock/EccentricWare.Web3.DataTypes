@@ -37,10 +37,11 @@ It has no RPC client, key handling, signing or signature verification. Its only 
 | `docs/` | Guides, specifications and the API context document. |
 | `.github/workflows/` | `ci.yml` (tests) and `publish.yml` (NuGet release). |
 | `Directory.Build.props` | Warnings are errors; holds the overflow-checking switch. |
+| `global.json` | Pins the .NET 10 SDK. Without it, CI runners build with whichever newer SDK is preinstalled. |
 
 ## Commands
 
-Run from the repository root with the .NET 10 SDK.
+Run from the repository root with the .NET 10 SDK (`global.json` selects it).
 
 | Task | Command |
 | --- | --- |

@@ -1822,7 +1822,7 @@ Guide: [EIP-7702](abi-integration.md#eip-7702-transactions)
 - `sender` is taken on trust and is not checked against the transaction signature.
 
 ```csharp
-static bool TryProcess<THost>(scoped in EvmTransactionView transaction, Address sender, ref THost host, Span<EvmAuthorization> destination, out int written, out EvmAuthorizationStatus status) where THost : IEvmAuthorizationHost, allows ref struct  // Writes one entry per tuple (`written` 0 for none); if processing fails, `written` is 0 and the first `AuthorizationCount` entries of `destination` are cleared.
+static bool TryProcess<THost>(scoped in EvmTransactionView transaction, Address sender, ref THost host, Span<EvmAuthorization> destination, out int written, out EvmAuthorizationStatus status) where THost : IEvmAuthorizationHost, allows ref struct  // Writes one entry per tuple; `written` is 0 on failure. Processing failures clear the first `AuthorizationCount` entries; `InvalidArgument` and `DestinationTooSmall` leave `destination` untouched.
 ```
 
 ### EvmTransactionType
@@ -2084,7 +2084,7 @@ NestedCallWalkResult(NestedCallStatus Status, int CallCount, ABIStatus DecodeSta
 NestedCallStatus Status { get; init; }  // `Success` or the first failure.
 int CallCount { get; init; }  // Calls the host allowed before the walk ended.
 ABIStatus DecodeStatus { get; init; }  // The ABI status behind `MalformedCalldata` or `DescriptorMismatch`, otherwise `Success`.
-ABIRange FailedCalldataRange { get; init; }  // Calldata of the call that failed (the parent for `DescriptorMismatch`, `UnsupportedCallMode` and `DepthLimitExceeded`); `default` on success or refusal before the first call.
+ABIRange FailedCalldataRange { get; init; }  // The failing call's calldata, root included (parent's for `DescriptorMismatch`, `UnsupportedCallMode`, `DepthLimitExceeded`); `default` on success or pre-traversal refusal (bad `sender`/`to`, not a function call, no chain id, unprocessed authorisations).
 void Deconstruct(out NestedCallStatus Status, out int CallCount, out ABIStatus DecodeStatus, out ABIRange FailedCalldataRange)  // Copies the positional values out in constructor order.
 ```
 
