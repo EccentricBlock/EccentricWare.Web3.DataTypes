@@ -104,6 +104,10 @@ jobs:
 
           if (-not $pkgs) { throw "No .nupkg files found in ${{ env.PACKAGE_OUTPUT }}" }
 
+          # Checked before anything is pushed: a release without symbols must fail, not publish quietly.
+          $snupkgs = Get-ChildItem "${{ env.PACKAGE_OUTPUT }}" -Filter *.snupkg -File
+          if (-not $snupkgs) { throw "No .snupkg symbol package found in ${{ env.PACKAGE_OUTPUT }}" }
+
           foreach ($pkg in $pkgs) {
             dotnet nuget push $pkg.FullName `
               --api-key $apiKey `
@@ -111,8 +115,7 @@ jobs:
               --skip-duplicate
           }
 
-          # Push symbol packages if present (snupkg)
-          $snupkgs = Get-ChildItem "${{ env.PACKAGE_OUTPUT }}" -Filter *.snupkg -File -ErrorAction SilentlyContinue
+          # Push the symbol packages
           foreach ($s in $snupkgs) {
             dotnet nuget push $s.FullName `
               --api-key $apiKey `

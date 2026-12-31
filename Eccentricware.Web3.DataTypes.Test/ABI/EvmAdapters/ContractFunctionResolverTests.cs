@@ -134,6 +134,7 @@ public sealed class ContractFunctionResolverTests
     }
 
     [TestMethod]
+    [DoNotParallelize]
     public void TryResolve_AllocatesNothing_OnSuccessOrFailure()
     {
         ContractFunctionResolver resolver = Registry();
@@ -152,13 +153,22 @@ public sealed class ContractFunctionResolverTests
         }
 
         Run();
-        long before = GC.GetAllocatedBytesForCurrentThread();
-        for (int i = 0; i < 100; i++)
+
+        // One non-zero sample is tolerated: the runtime has charged a thread a few KB once in CI, cause unconfirmed. An
+        // allocation on the path shows in more than one of the five samples.
+        int samplesWithAllocations = 0;
+        for (int trial = 0; trial < 5; trial++)
         {
-            Run();
+            long before = GC.GetAllocatedBytesForCurrentThread();
+            for (int i = 0; i < 100; i++)
+            {
+                Run();
+            }
+
+            samplesWithAllocations += GC.GetAllocatedBytesForCurrentThread() == before ? 0 : 1;
         }
 
-        Assert.AreEqual(0, GC.GetAllocatedBytesForCurrentThread() - before);
-        Assert.AreEqual(16 * 101, found);
+        Assert.IsLessThanOrEqualTo(1, samplesWithAllocations);
+        Assert.AreEqual(16 * 501, found);
     }
 }

@@ -146,12 +146,21 @@ public readonly struct HexBytes :
     /// <summary>Characters needed for the hex text, computed in 64 bits so values of 2^30 bytes or more do not wrap.</summary>
     private long FormattedLength(bool withPrefix) => (2L * Length) + (withPrefix ? 2 : 0);
 
+    /// <summary>The longest string .NET can create (<c>string.MaxLength</c>, which is not public).</summary>
+    private const int MaxStringLength = 0x3FFFFFDF;
+
     /// <summary>
-    /// The string length for <paramref name="length"/> characters, clamped to <see cref="int.MaxValue"/>:
-    /// <see cref="string.Create{TState}"/> then fails with the runtime's own <see cref="OutOfMemoryException"/> instead of the
-    /// length wrapping negative.
+    /// The string length for <paramref name="length"/> characters, or an <see cref="OutOfMemoryException"/> when no string can
+    /// hold them. Thrown here because the runtime's own failure differs by platform: an over-long <see cref="string.Create{TState}"/>
+    /// raises <see cref="OverflowException"/> on arm64.
     /// </summary>
-    private static int StringLengthOrThrow(long length) => length <= int.MaxValue ? (int)length : int.MaxValue;
+    private static int StringLengthOrThrow(long length)
+    {
+        if (length > MaxStringLength)
+            ThrowHelper.ThrowOutOfMemoryStringTooLong();
+
+        return (int)length;
+    }
 
     #endregion
 

@@ -546,9 +546,8 @@ public readonly struct Address :
     {
         Span<char> buffer = stackalloc char[MaxBase58Length];
 
-        ReadOnlySpan<char> f = format is null ? default : format.AsSpan();
-        if (!TryFormat(buffer, out int written, f, formatProvider))
-            ThrowHelper.ThrowFormatExceptionUnknownFormat(f);
+        // The buffer holds every form, so this cannot run short; an unknown format throws from TryFormat.
+        _ = TryFormat(buffer, out int written, format, formatProvider);
 
         return new string(buffer.Slice(0, written));
     }
@@ -556,6 +555,8 @@ public readonly struct Address :
     /// <summary>
     /// Tries to format the address into <paramref name="destination"/>.
     /// </summary>
+    /// <returns>False when the destination is too small.</returns>
+    /// <exception cref="FormatException">The format is not one an EVM address supports (see <see cref="ToString(string?, IFormatProvider?)"/>).</exception>
     public bool TryFormat(Span<char> destination, out int charsWritten, ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
     {
         if (_type == AddressType.Solana)
@@ -575,11 +576,9 @@ public readonly struct Address :
             return true;
         }
 
+        // False means "destination too small" (callers retry with a larger buffer), so a bad format throws.
         if (!TryGetEvmFormat(format, out EvmFormat evmFormat))
-        {
-            charsWritten = 0;
-            return false;
-        }
+            ThrowHelper.ThrowFormatExceptionUnknownFormat(format);
 
         if (evmFormat.Kind == EvmFormatKind.Checksum)
         {
@@ -609,6 +608,8 @@ public readonly struct Address :
     /// <summary>
     /// Tries to format the address into UTF-8 bytes without allocations.
     /// </summary>
+    /// <returns>False when the destination is too small.</returns>
+    /// <exception cref="FormatException">The format is not one an EVM address supports (see <see cref="ToString(string?, IFormatProvider?)"/>).</exception>
     public bool TryFormat(Span<byte> utf8Destination, out int bytesWritten, ReadOnlySpan<char> format = default, IFormatProvider? provider = null)
     {
         if (_type == AddressType.Solana)
@@ -625,10 +626,7 @@ public readonly struct Address :
         }
 
         if (!TryGetEvmFormat(format, out EvmFormat evmFormat))
-        {
-            bytesWritten = 0;
-            return false;
-        }
+            ThrowHelper.ThrowFormatExceptionUnknownFormat(format);
 
         if (evmFormat.Kind == EvmFormatKind.Checksum)
         {

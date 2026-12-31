@@ -7,7 +7,7 @@
     <PackageProjectUrl></PackageProjectUrl>
     <Title>Web3</Title>
     <PackageId>EccentricWare.Web3.DataTypes</PackageId>
-    <Version>2.0</Version>
+    <Version>2.1.1</Version>
     <Authors>EccentricBlock</Authors>
     <Company>EccentricWare</Company>
     <Description>Zero/Minimal allocation Web3 DataTypes for use within Web3/blockchain projects.</Description>
@@ -16,7 +16,11 @@
     <PackageTags>Web3,Solana,EVM,Ethereum,Blockchain</PackageTags>
     <NeutralLanguage>en</NeutralLanguage>
     <AssemblyVersion>2.0</AssemblyVersion>
+    <!-- Debug symbols ship as a .snupkg on the NuGet.org symbol server, with Source Link back to this repository. -->
     <IncludeSymbols>True</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
     <AnalysisLevel>latest-recommended</AnalysisLevel>
     <PackageReadmeFile>README.md</PackageReadmeFile>
 	<ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>

@@ -51,6 +51,14 @@ jobs:
       - name: Build
         run: dotnet build ${{ env.SOLUTION_PATH }} -c ${{ env.CONFIGURATION }} --no-restore
 
+      # Temporary. .NET SDKs since November 2026 pass x64 open() flags on Linux ARM64, so VSTest's artefact-directory permission check
+      # fails with errno 22 and `dotnet test` exits 1 after every test has passed (https://github.com/microsoft/vstest/issues/16657).
+      # Skipped on that runner only. Remove this step once the SDK the job actually uses (the newest on the runner, not necessarily
+      # the one installed above) carries the fix (expected January 2027).
+      - name: Skip the broken VSTest artefact-directory check (Linux ARM64)
+        if: matrix.os == 'ubuntu-24.04-arm'
+        run: echo "VSTEST_DISABLE_ARTIFACTS_DIRECTORY_VERIFICATION=1" >> "$GITHUB_ENV"
+
       # TRX results and Cobertura coverage (coverlet.collector, referenced by the test project) go to TestResults and are uploaded below.
       - name: Test
         run: >
