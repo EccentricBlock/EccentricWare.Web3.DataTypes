@@ -43,7 +43,7 @@ jobs:
       - name: Check the checkout has LF line endings
         shell: bash
         run: |
-          if git ls-files --eol | grep 'w/crlf'; then
+          if git ls-files --eol | grep -E 'w/(crlf|mixed)'; then
             echo "CRLF files in the checkout; see .gitattributes" >&2
             exit 1
           fi
