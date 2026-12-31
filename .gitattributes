@@ -1,0 +1,3 @@
+# LF in every checkout, including Windows. NuGet releases are packed on Windows, and Source Link debuggers compare the
+# packed source hashes with the LF files GitHub serves.
+* text=auto eol=lf
